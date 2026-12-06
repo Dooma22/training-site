@@ -35,7 +35,7 @@ const now=new Date(),TODAY=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(
 let S={emps:EMPS.map((n,i)=>({id:'e'+(i+1),name:n})),sched:{},att:{},links:{},admin:null},mode='local',db=null,ready=false,page='calendar',month='2026-12',sel='2026-12-06',rf='',claims=[],claimSent=false,saveT={};
 let me={role:'login',emp:null,uid:null,name:''};
 /* ===== SETTINGS: fill these 3 values (see README steps) ===== */
-const SB_URL='https://ssvjkaqlmkghejdvhtkn.supabase.co/rest/v1/', SB_KEY='sb_publishable_nYsJype66uMcnGi3x9MLuw_ZIyDh3At', ADMIN_EMAIL='admin1@gmail.com';
+const SB_URL='https://ssvjkaqlmkghejdvhtkn.supabase.co', SB_KEY='sb_publishable_nYsJype66uMcnGi3x9MLuw_ZIyDh3At', ADMIN_EMAIL='admin1@gmail.com';
 /* ============================================================ */
 const sbOK=!SB_URL.startsWith('PASTE')&&!!window.supabase;
 const sb=sbOK?window.supabase.createClient(SB_URL,SB_KEY):null;let poll=null,hasCfg=false;
