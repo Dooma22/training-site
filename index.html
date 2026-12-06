@@ -147,7 +147,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ac
     S.emps=S.emps.filter(e=>e.id!==d.e);Object.keys(S.att).filter(k=>k.endsWith('|'+d.e)).forEach(k=>delete S.att[k]);Object.keys(S.links).forEach(u=>{if(S.links[u]===d.e)delete S.links[u]});save('cfg');save('att');render()}
   else if(a==='login'){if(!sbOK)return msg('Site is not configured yet');
     const{data,error}=await sb.auth.signInWithPassword({email:$('au').value.trim(),password:$('ap').value});
-    if(error)return msg('Wrong email or password');await enter(data.session)}
+    if(error)return msg(error.message);await enter(data.session)}
   else if(a==='out'){clearInterval(poll);await sb.auth.signOut();me={role:'login'};render()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('au')&&e.target.id==='ap')document.querySelector('.auth .btn').click()});
