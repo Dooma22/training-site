@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Training Management</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#6b7280;--line:#e5e9f0;--nav:#111827;--blue:#315efb;--green:#14804a;--red:#bd3434;--amber:#a96800;--chip:#edf1f7;--in:#fff;--sel:#f2f5ff;--gbg:#e7f6ed;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1420;--card:#171f2e;--ink:#e6eaf2;--muted:#94a0b4;--line:#27324a;--nav:#0a0f19;--chip:#232e44;--in:#101826;--sel:#1b2a52;--gbg:#14352a;--green:#4cc38a;--red:#ff7b7b;--amber:#f0b44c}}
+:root[data-theme="dark"]{--bg:#0e1420;--card:#171f2e;--ink:#e6eaf2;--muted:#94a0b4;--line:#27324a;--nav:#0a0f19;--chip:#232e44;--in:#101826;--sel:#1b2a52;--gbg:#14352a;--green:#4cc38a;--red:#ff7b7b;--amber:#f0b44c}
+*{box-sizing:border-box}html,body{height:auto}body{margin:0;background:var(--bg);font:15px/1.45 Inter,Arial,sans-serif;color:var(--ink)}
+.layout{display:flex;min-height:100vh}.side{width:225px;background:var(--nav);color:#fff;padding:25px 14px;flex-shrink:0}.brand{font-weight:750;font-size:17px;padding:5px 10px 22px}
+.nav button{display:block;width:100%;text-align:left;border:0;background:transparent;color:#cbd5e1;padding:12px;border-radius:9px;margin:3px 0;cursor:pointer;font:inherit}.nav button.on,.nav button:hover{background:#273449;color:#fff}
+main{padding:26px;width:100%;max-width:1300px;margin:auto;min-width:0}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 12px}.sub{margin:4px 0 0;color:var(--muted)}
+.pill{background:var(--gbg);color:var(--green);padding:6px 10px;border-radius:30px;font-size:12px;font-weight:700;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.spread{justify-content:space-between;align-items:center}
+.field{display:flex;flex-direction:column;gap:5px;min-width:140px;flex:1}.field label{font-size:12px;color:var(--muted);font-weight:650}
+input,select{border:1px solid var(--line);border-radius:8px;padding:9px;background:var(--in);font:inherit;color:var(--ink);width:100%;min-width:0}input.bad{border-color:var(--red);background:#bd34340f}
+.btn{border:0;background:var(--blue);color:#fff;padding:10px 15px;border-radius:8px;font-weight:700;cursor:pointer;font:inherit;font-weight:700;width:auto}.btn.sec{background:var(--chip);color:var(--ink)}.btn.sm{padding:6px 10px;font-size:13px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}th{color:var(--muted);background:var(--bg);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:var(--chip);font-size:11px;font-weight:700;white-space:nowrap}.tag.present{background:var(--gbg);color:var(--green)}.tag.absent{background:#bd343422;color:var(--red)}.tag.late{background:#a9680022;color:var(--amber)}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.wd{text-align:center;color:var(--muted);font-size:11px;font-weight:750;padding:6px 2px}
+.dc{min-height:82px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px;text-align:left;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:5px;font:inherit}.dc:hover{border-color:var(--blue)}.dc.sel{outline:2px solid var(--blue);background:var(--sel)}.dc.blank{border:0;background:none;cursor:default}
+.ses{font-size:10px;line-height:1.25;color:var(--green);background:var(--gbg);border-radius:6px;padding:3px 4px}.cnt{font-size:10px;color:var(--muted)}
+.legend{margin-top:12px;color:var(--muted);font-size:12px}.auth{max-width:380px;margin:12vh auto;padding:0 16px}.auth .field{margin-bottom:12px}
+#msg{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#111827;color:#fff;padding:9px 16px;border-radius:30px;font-size:13px;display:none;z-index:9}
+.hint{font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:800px){.layout{display:block}.side{width:auto;padding:12px}.brand{padding:4px 8px 10px}.nav{display:flex;overflow-x:auto;gap:5px}.nav button{white-space:nowrap;width:auto}main{padding:16px}.calendar{gap:4px}.dc{min-height:62px;padding:5px}.ses{font-size:9px}}
+</style></head><body>
+<div id="app"></div><div id="msg"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const EMPS=["Qudrat","Shoxjahon Ergashev","Asal","Sarvar","Oybek","Jamollidin","Saidolim","Iskandar","Nurmuhammad","Abduxoliq","Bekzod","Employee 12","Employee 13","Employee 14","Employee 15"];
+const ST=["Present","Late","Absent","Excused","Sick Leave","Rest Day"];
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=new Date(),TODAY=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+let S={emps:EMPS.map((n,i)=>({id:'e'+(i+1),name:n})),sched:{},att:{},links:{},admin:null},mode='local',db=null,ready=false,page='calendar',month='2026-12',sel='2026-12-06',rf='',claims=[],claimSent=false,saveT={};
+let me={role:'login',emp:null,uid:null,name:''};
+/* ===== SETTINGS: fill these 3 values (see README steps) ===== */
+const SB_URL='https://ssvjkaqlmkghejdvhtkn.supabase.co/rest/v1/', SB_KEY='sb_publishable_nYsJype66uMcnGi3x9MLuw_ZIyDh3At', ADMIN_EMAIL='admin1@gmail.com';
+/* ============================================================ */
+const sbOK=!SB_URL.startsWith('PASTE')&&!!window.supabase;
+const sb=sbOK?window.supabase.createClient(SB_URL,SB_KEY):null;let poll=null,hasCfg=false;
+const dow=d=>new Date(d+'T00:00:00').getDay();
+const plan=d=>d in S.sched?S.sched[d]:([0,1,5].includes(dow(d))?{h:2,t:'Regular training session'}:null);
+const mDays=()=>{const[y,m]=month.split('-').map(Number);return Array.from({length:new Date(y,m,0).getDate()},(_,i)=>`${month}-${pad(i+1)}`)};
+const fmt=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const tag=s=>`<span class="tag ${{Present:'present',Absent:'absent',Late:'late'}[s]||''}">${esc(s||'Not set')}</span>`;
+const rec=(d,e)=>S.att[d+'|'+e]||{};
+const emp=id=>S.emps.find(e=>e.id===id);
+function msg(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',3500)}
+
+/* ---------- storage (Supabase) ---------- */
+async function pull(){
+  const{data,error}=await sb.from('kv').select('key,value');if(error){msg('Load failed: '+error.message);return}
+  data.forEach(r=>{if(r.key==='cfg'){hasCfg=true;S.emps=r.value.emps||S.emps;S.sched=r.value.sched||{}}if(r.key==='att')S.att=r.value.m||{}})}
+function save(which){
+  if(me.role!=='admin')return;clearTimeout(saveT[which]);
+  saveT[which]=setTimeout(async()=>{const row=which==='att'?{key:'att',value:{m:S.att}}:{key:'cfg',value:{emps:S.emps,sched:S.sched}};
+    const{error}=await sb.from('kv').upsert(row);if(error)msg('Save failed: '+error.message)},300)}
+async function enter(session){
+  const em=(session.user.email||'').toLowerCase();me={role:em===ADMIN_EMAIL.trim().toLowerCase()?'admin':'viewer',name:em};
+  await pull();if(me.role==='admin'&&!hasCfg)save('cfg');
+  clearInterval(poll);if(me.role==='viewer')poll=setInterval(async()=>{await pull();redraw()},30000);
+  page='calendar';render()}
+async function boot(){
+  ready=true;if(!sbOK){me={role:'login'};render();return}
+  const{data}=await sb.auth.getSession();
+  if(data.session)await enter(data.session);else{me={role:'login'};render()}}
+function redraw(){const a=document.activeElement;if(a&&/INPUT|SELECT/.test(a.tagName)&&a.closest('#pg'))return;render()}
+
+/* ---------- views ---------- */
+function authView(){
+  return `<div class="auth card"><h1>◈ Training Management</h1><p class="sub">Sign in</p><br>
+  ${sbOK?'':'<p class="hint" style="color:var(--red)">Not configured: set SB_URL, SB_KEY and ADMIN_EMAIL at the top of the script.</p>'}
+  <div class="field"><label>Email</label><input id="au" type="email" autocomplete="username"></div>
+  <div class="field"><label>Password</label><input id="ap" type="password" autocomplete="current-password"></div>
+  <button class="btn" data-act="login">Sign in</button></div>`}
+function cal(){
+  const[y,m]=month.split('-').map(Number),off=(new Date(y,m-1,1).getDay()+6)%7,A=me.role==='admin';
+  let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="wd">${x}</div>`).join('')+'<div class="dc blank"></div>'.repeat(off);
+  mDays().forEach(d=>{const p=plan(d);let b='';
+    if(me.role!=='emp'){const n=S.emps.filter(e=>rec(d,e.id).s).length;if(n)b=`<span class="cnt">${n}/${S.emps.length} marked</span>`}
+    else{const s=rec(d,me.emp).s;if(s)b=tag(s)}
+    h+=`<button class="dc ${sel===d?'sel':''}" data-act="sel" data-d="${d}"><b>${+d.slice(8)}</b>${p?`<span class="ses">Training<br>${p.h} h</span>`:''}${b}</button>`});
+  return h}
+function day(){
+  const p=plan(sel),A=me.role==='admin';
+  let h=`<h2>${fmt(sel)}</h2>`;
+  if(A)h+=`<div class="row" style="margin-bottom:14px"><div class="field"><label>Schedule</label><select id="pt"><option value="1" ${p?'selected':''}>Training</option><option value="0" ${p?'':'selected'}>Rest day</option></select></div><div class="field" style="max-width:100px"><label>Hours</label><input id="ph" type="number" min="0" max="12" step="0.5" value="${p?p.h:0}"></div><div class="field" style="flex:2"><label>Topic / session</label><input id="ptp" value="${esc(p?.t||'')}"></div><button class="btn" data-act="savePlan">Save plan</button></div>`;
+  else h+=`<p class="sub">${p?`Training · ${p.h} h · ${esc(p.t||'')}`:'No training scheduled'}</p>`;
+  const list=me.role==='emp'?S.emps.filter(e=>e.id===me.emp):S.emps;
+  const rows=list.map(e=>{const r=rec(sel,e.id);
+    if(!A)return `<tr><td>${esc(e.name)}</td><td>${tag(r.s)}</td><td>${esc(r.n)}</td><td>${esc(r.x)}</td></tr>`;
+    return `<tr><td>${esc(e.name)}</td><td><select data-act="st" data-e="${e.id}"><option value="">Not set</option>${ST.map(s=>`<option ${r.s===s?'selected':''}>${s}</option>`).join('')}</select></td><td><input data-act="nt" data-e="${e.id}" class="${r.s==='Absent'&&!(r.n||'').trim()?'bad':''}" value="${esc(r.n)}" placeholder="${r.s==='Absent'?'Reason required':'Reason / notes'}"></td><td><input data-act="nx" data-e="${e.id}" value="${esc(r.x)}" placeholder="Next steps"></td></tr>`}).join('');
+  return h+`<div class="tw"><table><thead><tr><th>Employee</th><th>Status</th><th>Reason / notes</th><th>Next steps</th></tr></thead><tbody>${rows||'<tr><td colspan="4" style="color:var(--muted)">No records</td></tr>'}</tbody></table></div>`}
+function stats(){
+  return S.emps.map(e=>{const c={Present:0,Late:0,Absent:0,Excused:0,'Sick Leave':0};let hrs=0,tot=0,un=0;
+    mDays().forEach(d=>{const p=plan(d),r=rec(d,e.id);if(p){tot+=p.h;if(!r.s&&d<=TODAY)un++}if(r.s in c){c[r.s]++;if(p&&(r.s==='Present'||r.s==='Late'))hrs+=p.h}});
+    const den=c.Present+c.Late+c.Absent;return{e,c,hrs,tot,un,rate:den?Math.round((c.Present+c.Late)/den*100)+'%':'—'}})}
+function summaryView(){
+  const rows=stats().map(s=>`<tr><td>${esc(s.e.name)}</td><td>${s.c.Present}</td><td>${s.c.Late}</td><td>${s.c.Absent}</td><td>${s.c.Excused}</td><td>${s.c['Sick Leave']}</td><td>${s.hrs} / ${s.tot} h</td><td><b>${s.rate}</b></td><td>${s.un?`<span class="tag late">${s.un} unmarked</span>`:''}</td></tr>`).join('');
+  return `<div class="card"><h2>Monthly summary · ${month}</h2><div class="tw"><table><thead><tr><th>Employee</th><th>Present</th><th>Late</th><th>Absent</th><th>Excused</th><th>Sick</th><th>Hours attended / planned</th><th>Attendance</th><th>To fill in</th></tr></thead><tbody>${rows}</tbody></table></div><p class="hint">Attendance = (Present + Late) ÷ (Present + Late + Absent). "Unmarked" counts past planned sessions with no status.</p></div>`}
+function recs(){
+  const out=[];mDays().forEach(d=>S.emps.forEach(e=>{if(me.role==='emp'&&e.id!==me.emp)return;if(rf&&e.id!==rf)return;const r=rec(d,e.id);if(r.s||r.n||r.x){const p=plan(d);out.push([d,e.name,p?'Training':'Rest day',p?p.h:0,r.s||'',r.n||'',r.x||''])}}));return out}
+function reportsView(){
+  const A=me.role==='admin',rows=recs().map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]}</td><td>${r[3]}</td><td>${tag(r[4])}</td><td>${esc(r[5])}</td><td>${esc(r[6])}</td></tr>`).join('');
+  return `<div class="card"><div class="row spread" style="margin-bottom:12px"><h2 style="margin:0">Daily reports · ${month}</h2><div class="row">${me.role!=='emp'?`<select id="rf" data-act="rf" style="width:200px"><option value="">All employees</option>${S.emps.map(e=>`<option value="${e.id}" ${rf===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select>`:''}<button class="btn sec sm" data-act="csv">Export CSV</button></div></div><div class="tw"><table><thead><tr><th>Date</th><th>Employee</th><th>Type</th><th>Hours</th><th>Status</th><th>Notes</th><th>Next steps</th></tr></thead><tbody>${rows||'<tr><td colspan="7" style="color:var(--muted)">No records yet</td></tr>'}</tbody></table></div></div>`}
+function employeesView(){
+  const rows=S.emps.map((e,i)=>`<tr><td>${i+1}</td><td><input data-act="rn" data-e="${e.id}" value="${esc(e.name)}"></td><td><button class="btn sec sm" data-act="delEmp" data-e="${e.id}">Remove</button></td></tr>`).join('');
+  return `<div class="card"><h2>Employee roster</h2><div class="tw"><table><thead><tr><th>#</th><th>Name</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><div class="row" style="margin-top:14px"><div class="field"><label>Add employee</label><input id="newEmp" placeholder="Full name"></div><button class="btn" data-act="addEmp">Add</button></div></div>`}
+function render(){
+  const root=$('app');
+  if(!ready){root.innerHTML='<div class="auth card">Loading…</div>';return}
+  if(me.role==='setup'||me.role==='login'){root.innerHTML=authView();return}
+  if(me.role==='pending'){root.innerHTML=pendingView();return}
+  const A=me.role==='admin',pages=A?[['calendar','Calendar'],['summary','Summary'],['reports','Reports'],['employees','Employees']]:[['calendar','Calendar'],['summary','Summary'],['reports','Reports']];
+  if(!pages.some(p=>p[0]===page))page='calendar';
+  const body={calendar:()=>`<div class="card"><div class="row spread" style="margin-bottom:12px"><h2 style="margin:0">${month} training calendar</h2><div><button class="btn sec sm" data-act="mv" data-v="-1">‹</button> <button class="btn sec sm" data-act="mv" data-v="1">›</button></div></div><div class="calendar" id="cal">${cal()}</div><p class="legend">Default schedule: Monday, Friday, Sunday · 2 hours. Admin can change any day.</p></div><div class="card" id="day">${day()}</div>`,summary:summaryView,reports:reportsView,employees:employeesView}[page]();
+  root.innerHTML=`<div class="layout"><aside class="side"><div class="brand">◈ Training Management</div><nav class="nav">${pages.map(p=>`<button data-act="nav" data-p="${p[0]}" class="${page===p[0]?'on':''}">${p[1]}</button>`).join('')}</nav></aside><main><div class="top"><div><h1>${pages.find(p=>p[0]===page)[1]}</h1><p class="sub">${esc(me.name)} · ${A?'Administrator':'Viewer (read-only)'}</p></div><div class="row"><span class="pill">${A?'ADMIN':'VIEWER'}</span><button class="btn sec sm" data-act="out">Log out</button></div></div><div id="pg">${body}</div></main></div>`;
+}
+
+/* ---------- actions ---------- */
+function setAtt(e,k,v){
+  const key=sel+'|'+e,r={...(S.att[key]||{}),[k]:v};
+  if(!r.s&&!(r.n||'').trim()&&!(r.x||'').trim())delete S.att[key];else S.att[key]=r;
+  save('att');$('cal').innerHTML=cal();
+  if(k==='s'||k==='n'){const i=document.querySelector(`[data-act="nt"][data-e="${e}"]`);if(i){const bad=r.s==='Absent'&&!(r.n||'').trim();i.classList.toggle('bad',bad);i.placeholder=r.s==='Absent'?'Reason required':'Reason / notes';if(bad)msg('Absence needs a reason')}}
+}
+document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act;if(!a||!/INPUT|SELECT/.test(t.tagName)||(me.role!=='admin'&&a!=='rf'))return;
+  if(a==='st')setAtt(t.dataset.e,'s',t.value);
+  else if(a==='nt')setAtt(t.dataset.e,'n',t.value.trim());
+  else if(a==='nx')setAtt(t.dataset.e,'x',t.value.trim());
+  else if(a==='rf'){rf=t.value;render()}
+  else if(a==='rn'){const x=emp(t.dataset.e);if(x&&t.value.trim()){x.name=t.value.trim();save('cfg');msg('Saved')}}
+});
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-act]');if(!b||b.tagName!=='BUTTON')return;const a=b.dataset.act,d=b.dataset;
+  if(a==='nav'){page=d.p;render()}
+  else if(a==='sel'){sel=d.d;$('cal').innerHTML=cal();$('day').innerHTML=day()}
+  else if(a==='mv'){const[y,m]=month.split('-').map(Number),n=new Date(y,m-1+Number(d.v),1);month=`${n.getFullYear()}-${pad(n.getMonth()+1)}`;sel=month+'-01';render()}
+  else if(a==='savePlan'){const on=$('pt').value==='1',h=Math.max(0,Math.min(12,parseFloat($('ph').value)||0));
+    S.sched[sel]=on&&h>0?{h,t:$('ptp').value.trim()}:null;save('cfg');render();msg('Plan saved')}
+  else if(a==='csv'){const cell=c=>{c=String(c??'');if(/^[=+\-@]/.test(c))c="'"+c;return `"${c.replace(/"/g,'""')}"`};
+    const t=[['Date','Employee','Type','Hours','Status','Notes','Next steps'],...recs()].map(r=>r.map(cell).join(',')).join('\n'),fn=`training-${month}.csv`;
+    try{const dl=window.claude&&await window.claude.use('downloads');if(dl)await dl.save({filename:fn,data:t});else throw 0}
+    catch{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));l.download=fn;l.click()}}
+  else if(a==='addEmp'){const n=$('newEmp').value.trim();if(!n)return msg('Enter a name');let i=S.emps.length+1;while(emp('e'+i))i++;S.emps.push({id:'e'+i,name:n});save('cfg');render()}
+  else if(a==='delEmp'){const x=emp(d.e);if(!x)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Confirm?';return}
+    S.emps=S.emps.filter(e=>e.id!==d.e);Object.keys(S.att).filter(k=>k.endsWith('|'+d.e)).forEach(k=>delete S.att[k]);Object.keys(S.links).forEach(u=>{if(S.links[u]===d.e)delete S.links[u]});save('cfg');save('att');render()}
+  else if(a==='login'){if(!sbOK)return msg('Site is not configured yet');
+    const{data,error}=await sb.auth.signInWithPassword({email:$('au').value.trim(),password:$('ap').value});
+    if(error)return msg('Wrong email or password');await enter(data.session)}
+  else if(a==='out'){clearInterval(poll);await sb.auth.signOut();me={role:'login'};render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('au')&&e.target.id==='ap')document.querySelector('.auth .btn').click()});
+boot();
+</script></body></html>
